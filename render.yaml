@@ -20,7 +20,5 @@ services:
         sync: false
       - key: WALLET_SOLANA # public receiving address
         value: DKhn9VqZXZGBWueFb1xoZC3RdnQZ39SUHC7zssUYn7Lb
-      - key: WALLET_EVM
-        sync: false
       - key: COINGECKO_PLAN
         value: keyless
