@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: pumdex
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --omit=dev
+    startCommand: node local.js
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: PRICE_USD
+        value: "0.50"
+      - key: UPDATE_PRICE_USD
+        value: "0.50"
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: WALLET_SOLANA
+        sync: false
+      - key: WALLET_EVM
+        sync: false
+      - key: COINGECKO_PLAN
+        value: keyless
