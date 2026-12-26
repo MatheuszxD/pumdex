@@ -22,7 +22,7 @@ button:disabled { cursor: default; opacity: .5; }
 .top { display: flex; align-items: center; gap: 24px; padding: 14px max(20px, calc(50vw - 640px)); position: sticky; top: 0; background: var(--black); z-index: 20; }
 #search-slot { flex: 1; } #search-slot:empty { flex: 1; }
 .nav { display: flex; gap: 22px; } .nav a { color: var(--muted); text-decoration: none; font-weight: 600; white-space: nowrap; } .nav a:hover, .nav a[aria-current] { color: var(--text); }
-.brand { font-size: 28px; font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; text-decoration: none; line-height: 1; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; text-decoration: none; line-height: 1; }
 .search { position: relative; max-width: 520px; }
 .search input { width: 100%; }
 input, textarea, select { background: var(--raise); border: 1px solid var(--line); border-radius: 4px; padding: 9px 12px; }
