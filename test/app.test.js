@@ -70,8 +70,9 @@ test('Pump.fun feed: stores, finds photos, streams, reconnects, ignores junk and
   emit(create(1)); emit(create(1)); emit(create(2, { pool: 'bonk' })); emit(create(3, { mint: '../../x' })); emit({ message: 'ok' }); emit(create(4, { name: 'a\u202eb', uri: 'https://127.0.0.1/x' }));
   const one = await until(async () => { const d = (await call('/launches')).d.items; const t = d.find(x => x.mint === mintOf(1)); return t?.image && d.some(x => x.mint === mintOf(4)) && d; });
   assert.equal(one.filter(x => x.symbol === 'P1').length, 1); assert.ok(!one.some(x => ['P2', 'P3'].includes(x.symbol)));
-  assert.equal(one.find(x => x.mint === mintOf(1)).image[0], `https://ipfs.io/ipfs/${CID}/1.png`); assert.equal(one.find(x => x.mint === mintOf(4)).name, 'ab');
+  assert.equal(one.find(x => x.mint === mintOf(1)).image[0], `https://ipfs.filebase.io/ipfs/${CID}/1.png`); assert.equal(one.find(x => x.mint === mintOf(4)).name, 'ab');
   await until(() => seen.includes('event: launch') && seen.includes('event: photo'));
+  emit(create(6, { uri: null })); await until(async () => (await call('/launches?q=P6')).d.items[0]?.image?.[0] === `https://img.example/${mintOf(6)}.png`);
   emit({ txType: 'migrate', mint: mintOf(1) }); await until(async () => (await call('/launches?graduated=1')).d.items.length === 1);
   dropSockets(); const n = received.length; await until(() => received.length >= n + 2); emit(create(5)); await until(async () => (await call('/launches?q=P5')).d.items.length === 1);
   assert.equal((await call('/launches?q=%25')).d.items.length, 0);
