@@ -60,7 +60,7 @@ test('EVM payment: requires confirmations, recipient and exact amount', async ()
   e.tx.to = MERCHANT.evm; assert.equal((await call(`/orders/${o.id}/verify`, { tx })).d.status, 'review');
 });
 test('form rejects dangerous links and logos', async () => {
-  for (const o of [{ website: 'javascript:alert(1)' }, { website: 'http://a.com' }, { telegram: 'https://t.me.scam.com/x' }, { x: '' }, { logo: 'data:image/png;base64,' + btoa('<svg onload=1>') }, { token: 'nothing' }]) assert.equal((await order(o)).s, 400, JSON.stringify(o));
+  for (const o of [{ website: 'javascript:alert(1)' }, { website: '@mycoin' }, { website: 'mycoin' }, { telegram: 'https://t.me.scam.com/x' }, { x: '' }, { logo: 'data:image/png;base64,' + btoa('<svg onload=1>') }, { token: 'nothing' }]) assert.equal((await order(o)).s, 400, JSON.stringify(o));
 });
 const until = async fn => { for (let i = 0; i < 100; i++) { const v = await fn(); if (v) return v; await new Promise(r => setTimeout(r, 50)); } assert.fail('timed out'); };
 const create = (i, o = {}) => ({ txType: 'create', pool: 'pump', mint: mintOf(i), symbol: 'P' + i, name: 'Pump ' + i, uri: `https://ipfs.io/ipfs/${CID}/${i}`, marketCapSol: 28.5, traderPublicKey: MERCHANT.sol, ...o });
