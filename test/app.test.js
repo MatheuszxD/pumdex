@@ -1,5 +1,5 @@
 import test, { after } from 'node:test'; import assert from 'node:assert/strict';
-import { fake, server, base, LOGO } from './setup.js'; import { emit, dropSockets, received, mintOf, CID, TOKEN, MERCHANT, chain, callCount } from './fake.js';
+import { fake, server, base, LOGO } from './setup.js'; import { emit, dropSockets, received, mintOf, CID, TOKEN, MERCHANT, chain, callCount, busy } from './fake.js';
 after(() => { server.close(); fake.close(); setTimeout(() => process.exit(), 100).unref(); });
 const call = async (p, body, headers = {}) => { const r = await fetch(base + '/api' + p, body ? { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) } : { headers }); return { s: r.status, d: await r.json() }; };
 const order = (o = {}) => call('/orders', { net: 'solana', token: TOKEN, payNet: 'solana', description: 'Test description', x: '@test', logo: LOGO, ...o });
@@ -86,3 +86,10 @@ test('metadata fetcher blocks internal addresses', async () => {
   assert.equal(normalizeUrl(`https://cf-ipfs.com/ipfs/${CID}`), 'ipfs:' + CID); assert.equal(normalizeUrl(`https://${'b' + 'a'.repeat(58)}.ipfs.dweb.link/`), 'ipfs:b' + 'a'.repeat(58)); assert.equal(normalizeUrl('javascript:alert(1)'), null);
 });
 test('server files do not leak', async () => { for (const p of ['/%2e%2e/server.js', '/..%2f.env', '/uploads/..%2f..%2fpumdex.db']) { const t = await (await fetch(base + p)).text(); assert.ok(!t.includes('createServer') && !t.includes('SQLite')); } });
+test('busy data source: lists stay up and a recent launch can still be paid for', async () => {
+  busy.on = true; await (await import('../lib/store.js')).q('DELETE FROM rate'); // the tests before used up the hourly orders
+  assert.equal((await call('/token/solana/' + mintOf(1))).d.symbol, 'P1');
+  const o = await order({ token: mintOf(1) }); assert.equal(o.s, 200, JSON.stringify(o.d)); assert.ok(Number(o.d.pay.amount) >= 0.5 / 60.2 && Number(o.d.pay.amount) < 0.0084);
+  assert.equal((await call('/pools?net=all&view=trending')).d.pools.length, 28);
+  busy.on = false;
+});

@@ -27,6 +27,7 @@ function upgrade(req, s) {
   sockets.add(s); s.on('close', () => sockets.delete(s)); s.on('error', () => {});
   s.on('data', d => { while (d.length > 6) { const n = d[1] & 127, m = d.subarray(2, 6); if ((d[0] & 15) === 1) received.push(Buffer.from(d.subarray(6, 6 + n).map((x, i) => x ^ m[i % 4])).toString()); d = d.subarray(6 + n); } });
 }
+export const busy = { on: false };
 let calls = 0; export const callCount = () => calls;
 export function startFake(port = 0) {
   const s = http.createServer(async (req, res) => {
@@ -36,7 +37,9 @@ export function startFake(port = 0) {
       return send({ result: { getTransaction: () => chain.sol.get(params[0]) ?? null, eth_getTransactionByHash: () => e?.tx ?? null, eth_getTransactionReceipt: () => e?.receipt ?? null, eth_blockNumber: () => '0x100', eth_getBlockByNumber: () => ({ timestamp: '0x' + Math.floor(Date.now() / 1000).toString(16) }) }[method]() });
     }
     if (req.url.startsWith('/ipfs/')) return send({ name: 'x', image: `https://ipfs.io/ipfs/${CID}/${req.url.split('/').at(-1)}.png` });
+    if (req.url.startsWith('/spot/')) return send({ data: { amount: '60.2' } });
     calls++;
+    if (busy.on) return send({}, 429);
     const u = new URL(req.url, 'http://x'), p = u.pathname.split('/').slice(1);
     if (p[0] === 'simple') return send({ data: { attributes: { token_prices: { [p[4]]: '60.15' } } } });
     if (p[0] === 'search') return send({ data: NAMES.map((_, i) => pool('solana', i)), included: included('solana') });
