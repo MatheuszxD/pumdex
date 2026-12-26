@@ -7,6 +7,8 @@ services:
     buildCommand: npm ci --omit=dev
     startCommand: node local.js
     healthCheckPath: /api/config
+    domains: # Render also adds pumdex.fun and redirects it here
+      - www.pumdex.fun
     envVars:
       - key: NODE_VERSION
         value: "24"
